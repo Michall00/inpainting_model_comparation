@@ -5,7 +5,7 @@ from pipeline import InpaintingPipeline
 
 def main() -> None:
     img_path = "images/raw/8.png"
-    save_path = "images/lama/inpainted8.png"
+    save_path = "images/lama/inpainted9.png"
 
     segmenter = MobileSAMSegmenter(model_path="models/mobile_sam.pt")
     inpainter_lama = LaMaInpainter(device='cpu')
