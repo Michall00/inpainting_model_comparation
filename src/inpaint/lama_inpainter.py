@@ -1,10 +1,11 @@
 from lama_cleaner.model_manager import ModelManager
 from lama_cleaner.schema import Config, HDStrategy
+from inpaint.base_inpainter import BaseInpainter
 import numpy as np
 import cv2
 
 
-class LaMaInpainter:
+class LaMaInpainter(BaseInpainter):
     def __init__(self, device: str = 'cpu') -> None:
         self.model = ModelManager(name='lama', device=device)
 
@@ -22,4 +23,6 @@ class LaMaInpainter:
         )
 
         result = self.model(image, mask, config)
+        result = result.astype(np.float32)
+        result = cv2.cvtColor(result, cv2.COLOR_RGB2BGR)
         return cv2.convertScaleAbs(result)

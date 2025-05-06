@@ -1,8 +1,9 @@
 import cv2
 import numpy as np
 import onnxruntime as ort
+from inpaint.base_inpainter import BaseInpainter
 
-class LaMaOnnxInpainter:
+class LaMaOnnxInpainter(BaseInpainter):
     def __init__(self, model_path: str = "models/lama.onnx", device: str = "cpu"):
         providers = ["CPUExecutionProvider"] if device == "cpu" else ["CUDAExecutionProvider"]
         self.session = ort.InferenceSession(model_path, providers=providers)
