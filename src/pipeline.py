@@ -1,5 +1,6 @@
 import cv2
 import os
+import numpy as np
 from utils.mask_drawer import MaskDrawer
 from utils.image_utils import preprocess_mask, get_bbox_from_mask
 
@@ -11,11 +12,17 @@ class InpaintingPipeline:
     def run(self, img_path: str, save_path: str) -> None:
         img = cv2.imread(img_path)
         drawer = MaskDrawer(img)
-        manual_mask = drawer.draw_mask()
 
-        bbox = get_bbox_from_mask(manual_mask)
-        refined_mask = self.segmenter.segment(img_path, bbox)
-        refined_mask = preprocess_mask(refined_mask)
+        manual_masks = drawer.draw_multiple_masks()
+
+        segmented_masks = []
+        for mask in manual_masks:
+            bbox = get_bbox_from_mask(mask)
+            refined_mask = self.segmenter.segment(img_path, bbox)
+            segmented_masks.append(refined_mask)
+
+        combined_mask = np.bitwise_or.reduce(segmented_masks)
+        refined_mask = preprocess_mask(combined_mask)
 
         inpainted_img = self.inpainter.inpaint(img, refined_mask)
 
