@@ -3,9 +3,21 @@ import os
 import numpy as np
 from utils.mask_drawer import MaskDrawer
 from utils.image_utils import preprocess_mask, get_bbox_from_mask
+from typing import Protocol
+
+
+class Segmenter(Protocol):
+    def segment(self, img_path: str, bbox: tuple) -> np.ndarray:
+        ...
+
+
+class Inpainter(Protocol):
+    def inpaint(self, img: np.ndarray, mask: np.ndarray) -> np.ndarray:
+        ...
+
 
 class InpaintingPipeline:
-    def __init__(self, segmenter, inpainter) -> None:
+    def __init__(self, segmenter: Segmenter, inpainter: Inpainter) -> None:
         self.segmenter = segmenter
         self.inpainter = inpainter
 
