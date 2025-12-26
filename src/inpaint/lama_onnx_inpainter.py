@@ -8,7 +8,7 @@ class LaMaOnnxInpainter(BaseInpainter):
         providers = ["CPUExecutionProvider"] if device == "cpu" else ["CUDAExecutionProvider"]
         self.session = ort.InferenceSession(model_path, providers=providers)
 
-    def inpaint(self, image: np.ndarray, mask: np.ndarray) -> np.ndarray:
+    def preprocess(self, image: np.ndarray, mask: np.ndarray):
         original_h, original_w = image.shape[:2]
 
         image_resized = cv2.resize(image, (512, 512), interpolation=cv2.INTER_LINEAR)
@@ -25,8 +25,21 @@ class LaMaOnnxInpainter(BaseInpainter):
             "mask": mask_nchw,
         }
 
-        output = self.session.run(None, inputs)[0][0]
+        meta = {"orig_size": (original_h, original_w)}
+        return inputs, meta
+
+    def infer(self, inputs):
+        return self.session.run(None, inputs)[0][0]
+
+    @staticmethod
+    def _postprocess(output: np.ndarray, meta: dict) -> np.ndarray:
         output = np.transpose(output, (1, 2, 0))
         output_bgr = cv2.cvtColor(output, cv2.COLOR_RGB2BGR)
 
+        original_h, original_w = meta["orig_size"]
         return cv2.resize(output_bgr, (original_w, original_h), interpolation=cv2.INTER_LINEAR)
+
+    def inpaint(self, image: np.ndarray, mask: np.ndarray) -> np.ndarray:
+        inputs, meta = self.preprocess(image, mask)
+        output = self.infer(inputs)
+        return self._postprocess(output, meta)
